@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Gemstone Identifier</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f4; }
+    h2 { color: #333; }
+    .form-box { background: #fff; padding: 20px; border-radius: 10px; width: 400px; }
+    input { margin: 5px 0; padding: 8px; width: 100%; }
+    button { margin-top: 10px; padding: 10px; width: 100%; background: #333; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+    table { margin-top: 20px; border-collapse: collapse; width: 100%; background: #fff; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background: #eee; }
+  </style>
+</head>
+<body>
+  <h2>Gemstone Identification Tool</h2>
+
+  <div class="form-box">
+    <label>Color:</label>
+    <input type="text" id="color" placeholder="e.g. Red, Blue, Green">
+
+    <label>Weight in Air (ct):</label>
+    <input type="number" id="wAir" step="0.01">
+
+    <label>Weight in Water (ct):</label>
+    <input type="number" id="wWater" step="0.01">
+
+    <label>Refractive Index (optional):</label>
+    <input type="number" id="ri" step="0.001">
+
+    <button onclick="identifyGemstone()">Find Gemstone</button>
+  </div>
+
+  <div id="result"></div>
+
+  <script>
+    // Demo Gemstone Database (only 10 samples)
+    const gemstones = [
+      { name: "Ruby", color: "Red", hardness: 9, sg: [3.95, 4.05], ri: [1.760, 1.770], crystal: "Trigonal", inclusions: "Silk, Needles, Crystals" },
+      { name: "Emerald", color: "Green", hardness: 7.5, sg: [2.70, 2.78], ri: [1.565, 1.602], crystal: "Hexagonal", inclusions: "3-phase, Needles" },
+      { name: "Sapphire", color: "Blue", hardness: 9, sg: [3.95, 4.05], ri: [1.760, 1.770], crystal: "Trigonal", inclusions: "Needles, Color zoning" },
+      { name: "Spinel", color: "Red", hardness: 8, sg: [3.55, 3.63], ri: [1.718, 1.735], crystal: "Cubic", inclusions: "Octahedral crystals" },
+      { name: "Topaz", color: "Blue", hardness: 8, sg: [3.49, 3.57], ri: [1.609, 1.643], crystal: "Orthorhombic", inclusions: "Cleavage cracks" },
+      { name: "Diamond", color: "Colorless", hardness: 10, sg: [3.50, 3.53], ri: [2.417, 2.417], crystal: "Cubic", inclusions: "Crystals, Needles" },
+      { name: "Garnet", color: "Red", hardness: 7, sg: [3.50, 4.30], ri: [1.740, 1.820], crystal: "Cubic", inclusions: "Zoning, Needles" },
+      { name: "Quartz (Amethyst)", color: "Purple", hardness: 7, sg: [2.65, 2.66], ri: [1.544, 1.553], crystal: "Hexagonal", inclusions: "Color zoning" },
+      { name: "Zircon", color: "Brown", hardness: 7.5, sg: [4.10, 4.73], ri: [1.925, 1.984], crystal: "Tetragonal", inclusions: "Radioactive halo" },
+      { name: "Turquoise", color: "Blue-Green", hardness: 5.5, sg: [2.60, 2.90], ri: [1.610, 1.650], crystal: "Triclinic", inclusions: "Porous structure" }
+    ];
+
+    function identifyGemstone() {
+      const color = document.getElementById("color").value.trim().toLowerCase();
+      const wAir = parseFloat(document.getElementById("wAir").value);
+      const wWater = parseFloat(document.getElementById("wWater").value);
+      const riInput = parseFloat(document.getElementById("ri").value);
+
+      if (!wAir || !wWater || wWater >= wAir) {
+        alert("Enter valid weights (Water weight must be less than Air weight).");
+        return;
+      }
+
+      const sgCalc = (wAir / (wAir - wWater)).toFixed(2);
+      let bestMatch = null;
+
+      gemstones.forEach(gem => {
+        const matchColor = gem.color.toLowerCase().includes(color);
+        const matchSG = sgCalc >= gem.sg[0] && sgCalc <= gem.sg[1];
+        const matchRI = isNaN(riInput) || (riInput >= gem.ri[0] && riInput <= gem.ri[1]);
+
+        if (matchColor && matchSG && matchRI) {
+          bestMatch = gem;
+        }
+      });
+
+      if (bestMatch) {
+        document.getElementById("result").innerHTML = `
+          <h3>Best Match: ${bestMatch.name}</h3>
+          <table>
+            <tr><th>Gemstone</th><td>${bestMatch.name}</td></tr>
+            <tr><th>Color</th><td>${bestMatch.color}</td></tr>
+            <tr><th>Hardness</th><td>${bestMatch.hardness}</td></tr>
+            <tr><th>Specific Gravity (SG)</th><td>${bestMatch.sg[0]} - ${bestMatch.sg[1]}</td></tr>
+            <tr><th>Refractive Index (RI)</th><td>${bestMatch.ri[0]} - ${bestMatch.ri[1]}</td></tr>
+            <tr><th>Crystal System</th><td>${bestMatch.crystal}</td></tr>
+            <tr><th>Common Inclusions</th><td>${bestMatch.inclusions}</td></tr>
+          </table>
+        `;
+      } else {
+        document.getElementById("result").innerHTML = `<p>No exact match found.</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
